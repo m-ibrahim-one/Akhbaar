@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Akhbaar — Pakistan and world news, one page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ NAVIGATION ============ -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top">Akhbaar<span>.</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#news" data-t="All">Top stories</a>
+      <a href="#news" data-t="Pakistan">Pakistan</a>
+      <a href="#news" data-t="World">World</a>
+      <a href="#news" data-t="Tech">Tech</a>
+      <a href="#news" data-t="Cyber">Cyber</a>
+      <a href="#news" data-t="Community">Community</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <div class="nav-right">
+      <span class="timer" aria-live="polite" title="Time until the server fetches the feeds again">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(23,30,25,.12)" stroke-width="5"/><circle id="arc" cx="18" cy="18" r="15" fill="none" stroke="#171e19" stroke-width="5" stroke-dasharray="94.2" transform="rotate(-90 18 18)"/></svg>
+        <b id="cd">--:--</b>
+      </span>
+      <button class="pill" id="checkNow"><span class="pl">Check for news</span><span class="ps">Refresh</span></button>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    </div>
+  </div>
+  <nav class="menu" id="menu" hidden aria-label="Menu">
+    <a href="#news" data-t="All">Top stories</a>
+    <a href="#news" data-t="Pakistan">Pakistan</a>
+    <a href="#news" data-t="World">World</a>
+    <a href="#news" data-t="Tech">Tech</a>
+    <a href="#news" data-t="Cyber">Cyber</a>
+    <a href="#news" data-t="Community">Community</a>
+    <a href="#how">How it works</a>
+  </nav>
+</header>
+
+<main id="top">
+<!-- ============ HERO ============ -->
+<section class="hero grid-bg">
+  <div class="wrap hero-in">
+    <p class="badge"><i class="ydot"></i><span id="badge">Connecting to the wire</span></p>
+    <h1 class="display">Pakistan and the world on one <span class="hl">page</span></h1>
+    <p class="sub">Headlines from Dawn, ProPakistani, Express Tribune, BBC and Al Jazeera, plus a Cyber desk and reader posts in Community, gathered in one place and refreshed every 25 minutes.</p>
+    <form class="hero-form" id="heroForm" role="search">
+      <input id="heroQ" type="search" placeholder="Search today's headlines" aria-label="Search headlines">
+      <button class="btn-y" type="submit">Search</button>
+    </form>
+
+  </div>
+</section>
+
+<!-- ============ SOURCES STRIP (social proof) ============ -->
+<section class="proof">
+  <div class="wrap">
+    <p class="eyebrow">Reporting from · tap a source to hide or show it</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</section>
+
+<!-- ============ PROBLEM / SOLUTION ============ -->
+<section class="split">
+  <div class="half old">
+    <h2 class="display">The old way</h2>
+    <ul>
+      <li><span class="x">✕</span>Checking five news sites one by one to see what happened</li>
+      <li><span class="x">✕</span>Opening a whole article just to find out what it is about</li>
+      <li><span class="x">✕</span>Reading the same story again on every outlet</li>
+      <li><span class="x">✕</span>Refreshing pages to check if anything changed</li>
+    </ul>
+  </div>
+  <div class="half new">
+    <h2 class="display">The Akhbaar way</h2>
+    <ul>
+      <li><svg class="ck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffe17c"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="#171e19" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Every newsroom's headlines on one page</li>
+      <li><svg class="ck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffe17c"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="#171e19" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Read the summary here; open the full article only when you want it</li>
+      <li><svg class="ck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffe17c"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="#171e19" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>See which other outlets are covering the same story</li>
+      <li><svg class="ck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffe17c"/><path d="M7 12.5l3.2 3L17 9" fill="none" stroke="#171e19" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>New stories arrive on their own every 25 minutes</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ NEWS (bento grid) ============ -->
+<section class="news" id="news">
+  <div class="wrap">
+    <div class="news-head">
+      <h2 class="display">Today's front <span class="hl">page</span></h2>
+      <div class="tabs" id="tabs" role="toolbar" aria-label="Sections"></div>
+    </div>
+    <div class="news-meta"><span id="count"></span><button class="qchip" id="qChip" hidden></button></div>
+    <button class="newbar" id="newbar" hidden>New stories are in. Show them</button>
+    <div class="bento" id="bento"></div>
+    <!-- Cyber section: shown instead of the bento when the Cyber tab is active -->
+    <div id="cyberView" hidden>
+      <div class="cy-bar">
+        <div class="seg" id="cyRegion" role="group" aria-label="Region">
+          <button data-cr="Pakistan" aria-pressed="true">Pakistan</button>
+          <button data-cr="World" aria-pressed="false">World</button>
+        </div>
+        <div class="cy-tags" id="cyTags" role="group" aria-label="Filter by threat"></div>
+      </div>
+      <div class="cy-grid" id="cyGrid"></div>
+      <div class="learn">
+        <h3 class="display">Learn the threats</h3>
+        <div class="learn-grid" id="learn"></div>
+      </div>
+      <p class="cy-credit" id="cyCredit"></p>
+    </div>
+
+    <!-- Community: accounts and posts, drawn by community.js -->
+    <div id="communityView" hidden></div>
+
+    <div id="moreWrap" hidden>
+      <h3 class="display more-h">More headlines</h3>
+      <div class="more" id="grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STUDY PAGE (one per threat, opened by #study-<tag>) ============ -->
+<section class="study" id="study" hidden aria-live="polite"></section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="how grid-bg dark" id="how">
+  <div class="wrap how-in">
+    <h2 class="display how-title">How it works</h2>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div><h3 class="display">Fetch</h3><p>Every 25 minutes the server reads the RSS feeds of all five newsrooms at the same time. A slow or broken feed is skipped so the rest still arrive.</p></div></div>
+      <div class="step"><span class="num">02</span><div><h3 class="display">Clean</h3><p>Each story is turned into the same shape: headline, short summary, thumbnail, source, section and time. Repeats are dropped and stories older than three days are cleared out.</p></div></div>
+      <div class="step"><span class="num">03</span><div><h3 class="display">Deliver</h3><p>This page asks the server for news every two minutes. Tap any story to read its summary here and see who else is covering it. The full article is one click away when you want it.</p></div></div>
+      <div class="status">
+        <h3 class="display">Feed status</h3>
+        <table class="stack"><thead><tr><th>Outlet</th><th>Section</th><th>Feed</th><th class="n">Items</th><th>Status</th></tr></thead><tbody id="srcRows"></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="cta">
+  <div class="cta-bg" aria-hidden="true"><span>Breaking</span><span>Latest</span></div>
+  <div class="wrap cta-in">
+    <h2 class="display">Find any story in seconds</h2>
+    <p>Search every headline and summary from every source on the wire right now.</p>
+    <form class="cta-form" id="ctaForm" role="search">
+      <input id="ctaQ" type="search" placeholder="Try “Lahore”, “cricket” or “AI”" aria-label="Search headlines">
+      <button type="submit">Search the wire</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot dark">
+  <div class="wrap foot-in">
+    <a class="logo" href="#top">Akhbaar<span>.</span></a>
+    <p>Akhbaar shows headlines, short summaries and thumbnails only. Every story links to its original publisher, and all rights stay with them.</p>
+    <p class="dim" id="footUpd">RSS aggregation · refreshed every 25 minutes</p>
+  </div>
+</footer>
+
+<!-- ============ QUICK READ PANEL ============ -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="rTitle" hidden>
+  <button class="r-close" id="rClose" aria-label="Close">✕</button>
+  <div id="rBody"></div>
+</aside>
+
+<script src="study.js"></script>
+<script src="app.js"></script>
+<script src="community.js"></script>
+</body>
+</html>

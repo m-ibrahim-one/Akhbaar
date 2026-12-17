@@ -12,6 +12,7 @@
   let message = "";     // error or info message shown at the top
   let q = "";           // the site's search box also filters posts
   let loading = false;
+  let loadFailed = false; // true when the posts couldn't be loaded (e.g. the database is offline)
   const box = () => document.getElementById("communityView");
 
   // ---- talking to the server ----
@@ -43,9 +44,11 @@
       const path = view === "mine" && me ? "/api/posts/mine" : "/api/posts";
       posts = (await api(path)).posts;
       message = "";
+      loadFailed = false;
     } catch (err) {
       posts = [];
       message = err.message;
+      loadFailed = true;
     }
     loading = false; render();
   }
@@ -112,6 +115,22 @@
       </form>`;
   }
 
+  // What to show when there are no posts in the list.
+  function emptyBox() {
+    // The red message at the top already says Community is offline, so show nothing else.
+    if (loadFailed) return "";
+    if (q && posts.length) return `<div class="empty">No posts match your search.</div>`;
+
+    let text = "No posts yet. Be the first to write one.";
+    if (view === "mine") text = "You haven't posted anything yet.";
+
+    // Logged-in readers get a button so they can start writing straight away.
+    let button = "";
+    if (me && !form) button = `<button class="pill" data-cm-form="new">Write your first post</button>`;
+
+    return `<div class="empty cm-empty"><p>${text}</p>${button}</div>`;
+  }
+
   function render() {
     const el = box();
     if (!el || el.hidden) return;
@@ -119,8 +138,7 @@
     let content;
     if (loading && !posts.length) content = `<div class="empty">Loading posts…</div>`;
     else if (list.length) content = `<div class="cm-list">${list.map(card).join("")}</div>`;
-    else if (q && posts.length) content = `<div class="empty">No posts match your search.</div>`;
-    else content = `<div class="empty">${view === "mine" ? "You haven't posted anything yet." : "No posts yet. Be the first to write one."}</div>`;
+    else content = emptyBox();
 
     el.innerHTML = topBar()
       + (message ? `<div class="cm-msg" role="alert">${esc(message)}</div>` : "")

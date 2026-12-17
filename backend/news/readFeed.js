@@ -2,7 +2,7 @@
 // Used by both the main news and the Cyber section.
 
 const Parser = require("rss-parser");
-const { cleanText, summarize } = require("./clean");
+const { cleanText, summarize } = require("./cleanText");
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AkhbaarBot/1.0";
 
@@ -124,4 +124,4 @@ async function readFeed(src, existing = new Map()) {
   return { stories: out, via, total: feed.items.length };
 }
 
-module.exports = { readFeed, UA, pool };
+module.exports = { readFeed, UA };

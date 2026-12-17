@@ -1,10 +1,10 @@
 // The Cyber section: reads a cyber RSS feed with the same code as the news
-// (readFeed in feeds.js), removes adverts, and tags each story with its
+// (readFeed.js), removes adverts, and tags each story with its
 // threat type (Ransomware, Phishing, ...) for the Study pages.
 // Each cyber item looks like: { id, title, link, summary, image, source, region, tags, publishedAt }
 
-const { readFeed } = require("./feeds");
-const { tagStory } = require("./tags");
+const { readFeed } = require("./readFeed");
+const { tagStory } = require("./tagStory");
 
 // Promotional posts (webinars, sponsored content, deals) are not news.
 const PROMO = /\b(webinar|sponsored|partner content|giveaway|deal of the day|% off)\b/i;

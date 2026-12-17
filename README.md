@@ -37,20 +37,23 @@ Never commit `backend/.env` to GitHub: it holds `JWT_SECRET`. (`.gitignore` alre
 
 | File | Job |
 |---|---|
-| `backend/server.js` | Schedules refreshes (every 25 min), stores items in memory, serves the API and the image proxy, mounts the Community routes |
-| `backend/db.js` | Connects to MongoDB (`MONGO_URI`, default `mongodb://127.0.0.1:27017/akhbaar`) |
-| `backend/models/User.js` | User schema: name, email (unique), password hash |
-| `backend/models/Post.js` | Post schema: title, text, image link, source link, author (links to a User), editedAt |
-| `backend/routes/auth.js` | Sign up, log in, log out, "who am I"; bcrypt hashing, rate limit on login |
-| `backend/routes/posts.js` | Posts CRUD; input checks; only the author can edit or delete |
-| `backend/middleware/auth.js` | Login tokens (JWT in an httpOnly cookie) and the `requireLogin` check |
-| `backend/middleware/errors.js` | `httpError`, database-offline check, and the error handler that turns every error into `{ error }` JSON |
-| `backend/sources.js` | Every source: outlet name, colour, region (Pakistan/World), section (news/cyber), URL |
-| `backend/feeds.js` | Reads any RSS feed: retries, fallback URL, images, summaries, article-page meta tags |
-| `backend/cyber.js` | Reads a cyber RSS feed with the same code as the news, removes adverts, adds threat tags |
-| `backend/tags.js` | Keyword rules that tag cyber items: Ransomware, Phishing, Data breach, Vulnerability, Malware, Scam/Fraud |
-| `backend/clean.js` | Turns the HTML in feed descriptions into a clean two-sentence summary |
-| `backend/env.js` | Loads the settings in `.env` without an extra package |
+| `backend/server.js` | Starts the app: serves `frontend/`, connects the news and Community routes, connects to MongoDB, starts the feed refresh |
+| `backend/loadEnv.js` | Loads the settings in `.env` without an extra package |
+| `backend/database.js` | Connects to MongoDB (`MONGO_URI`, default `mongodb://127.0.0.1:27017/akhbaar`) |
+| `backend/errors.js` | `httpError`, database-offline check, and the error handler that turns every error into `{ error }` JSON |
+| `backend/news/sources.js` | Every source: outlet name, colour, region (Pakistan/World), section (news/cyber), URL |
+| `backend/news/readFeed.js` | Reads any RSS feed: retries, fallback URL, images, summaries, article-page meta tags |
+| `backend/news/readCyberFeed.js` | Reads a cyber RSS feed with `readFeed.js`, removes adverts, adds threat tags |
+| `backend/news/cleanText.js` | Turns the HTML in feed descriptions into a clean two-sentence summary |
+| `backend/news/tagStory.js` | Keyword rules that tag cyber items: Ransomware, Phishing, Data breach, Vulnerability, Malware, Scam/Fraud |
+| `backend/news/newsStore.js` | Keeps stories in memory and refreshes every feed every 25 minutes |
+| `backend/news/newsRoutes.js` | `/api/news`, `/api/cyber`, `/api/sources`, `/api/health` |
+| `backend/news/imageProxy.js` | `/img`: serves story pictures through the server, with a small cache |
+| `backend/community/UserModel.js` | User schema: name, email (unique), password hash |
+| `backend/community/PostModel.js` | Post schema: title, text, image link, source link, author (links to a User), editedAt |
+| `backend/community/loginMiddleware.js` | Login tokens (JWT in an httpOnly cookie) and the `requireLogin` check |
+| `backend/community/authRoutes.js` | Sign up, log in, log out, "who am I"; bcrypt hashing, rate limit on login |
+| `backend/community/postRoutes.js` | Posts CRUD; input checks; only the author can edit or delete |
 | `frontend/index.html` | Page structure |
 | `frontend/style.css` | Design system, layout for phones, Cyber and Study styles |
 | `frontend/app.js` | Draws the page: tabs, bento grid, Cyber section, quick-read panel, Study pages, polling |
@@ -76,7 +79,7 @@ Never commit `backend/.env` to GitHub: it holds `JWT_SECRET`. (`.gitignore` alre
 
 **Cyber, World:** BleepingComputer (security stories only, sponsored posts removed), The Hacker News (webinar promos removed).
 
-All sources, news and cyber, are RSS feeds read by the same code (`feeds.js`).
+All sources, news and cyber, are RSS feeds read by the same code (`backend/news/readFeed.js`).
 
 ## Study pages
 

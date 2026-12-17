@@ -6,9 +6,9 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const { rateLimit } = require("express-rate-limit");
-const User = require("../models/User");
-const { setLoginCookie, clearLoginCookie, readUser } = require("../middleware/auth");
-const { httpError, needDB } = require("../middleware/errors");
+const User = require("./UserModel");
+const { setLoginCookie, clearLoginCookie, readUser } = require("./loginMiddleware");
+const { httpError, needDB } = require("../errors");
 
 const router = express.Router();
 

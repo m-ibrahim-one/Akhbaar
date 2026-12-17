@@ -1,5 +1,5 @@
 // Community tab: sign up, log in, read posts, and create / edit / delete your own.
-// Talks to the server's /api/auth and /api/posts routes (see routes/ on the server).
+// Talks to the server's /api/auth and /api/posts routes (see backend/community/ on the server).
 // Reading is public; the forms for writing appear after logging in.
 {
   const { esc, ago, openPanel, closePanel } = window.AK; // shared helpers from app.js

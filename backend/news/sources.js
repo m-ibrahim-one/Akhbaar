@@ -4,7 +4,7 @@
 //           so World only ever shows world outlets (BBC, Al Jazeera).
 // kind    = "news" (main front page) or "cyber" (the Cyber section)
 // fallback = a second URL to try when the main one can't be reached
-// Every source is an RSS feed, read by the same code (feeds.js).
+// Every source is an RSS feed, read by the same code (readFeed.js).
 
 const NEWS = [
   { id: "dawn", name: "Dawn",            color: "#0a5c36", region: "Pakistan", url: "https://www.dawn.com/feeds/home" },

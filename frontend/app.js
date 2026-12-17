@@ -7,7 +7,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
-  // Threat tag names (tag ids come from the server, see tags.js)
+  // Threat tag names (tag ids come from the server, see backend/news/tagStory.js)
   const TAGS = ["ransomware", "phishing", "data-breach", "vulnerability", "malware", "scam"];
   const TAG_NAME = Object.fromEntries(TAGS.map((t) => [t, window.STUDY[t].name]));
 

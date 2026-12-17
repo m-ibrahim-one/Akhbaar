@@ -2,7 +2,7 @@
 // Routes "throw" an error with a status code (httpError), and Express sends it
 // here. Express 5 also catches errors from async routes on its own, so the
 // routes don't need try/catch everywhere.
-const { dbReady } = require("../db");
+const { dbReady } = require("./database");
 
 // Make an error that carries an HTTP status code, e.g. httpError(404, "Post not found.")
 function httpError(status, message) {

@@ -4,7 +4,7 @@
 // it puts the user on req.user; if not, the request is refused with 401.
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const { httpError } = require("./errors");
+const { httpError } = require("../errors");
 
 // The secret that signs tokens. Set JWT_SECRET in .env so logins survive a
 // restart; without it a random one is made each time the server starts.

@@ -8,9 +8,9 @@
 // Reading is public, writing is protected.
 const express = require("express");
 const mongoose = require("mongoose");
-const Post = require("../models/Post");
-const { requireLogin, readUser } = require("../middleware/auth");
-const { httpError, needDB } = require("../middleware/errors");
+const Post = require("./PostModel");
+const { requireLogin, readUser } = require("./loginMiddleware");
+const { httpError, needDB } = require("../errors");
 
 const router = express.Router();
 router.use(needDB); // every posts route needs the database

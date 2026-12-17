@@ -1,6 +1,6 @@
 // Content for the Study pages, one per threat tag. Plain language on purpose:
 // written for someone who has never studied security.
-// The ids match the tags the server puts on cyber stories (tags.js).
+// The ids match the tags the server puts on cyber stories (backend/news/tagStory.js).
 window.STUDY = {
   ransomware: {
     name: "Ransomware",

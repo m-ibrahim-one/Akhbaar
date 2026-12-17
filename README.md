@@ -56,9 +56,16 @@ Never commit `backend/.env` to GitHub: it holds `JWT_SECRET`. (`.gitignore` alre
 | `backend/community/postRoutes.js` | Posts CRUD; input checks; only the author can edit or delete |
 | `frontend/index.html` | Page structure |
 | `frontend/style.css` | Design system, layout for phones, Cyber and Study styles |
-| `frontend/app.js` | Draws the page: tabs, bento grid, Cyber section, quick-read panel, Study pages, polling |
-| `frontend/study.js` | The text of the six Study pages and where to report in Pakistan |
-| `frontend/community.js` | Community tab: login/sign-up forms, post list, new/edit post form, delete |
+| `frontend/js/main.js` | Starts the page: tabs, search, clicks, phone menu, countdown, asks for news every 2 minutes |
+| `frontend/js/helpers.js` | Small shared tools: safe text for HTML, "5 min ago" times |
+| `frontend/js/api.js` | Every request to the server in one place |
+| `frontend/js/state.js` | What the page knows and what the reader chose (tab, search, filters) |
+| `frontend/js/cards.js` | Pieces every story card is built from: picture, outlet line, summary |
+| `frontend/js/news.js` | News tabs: source chips, bento grid, more-stories list |
+| `frontend/js/cyber.js` | Cyber section: Pakistan/World switch, threat tags, cyber cards, Learn tiles |
+| `frontend/js/study.js` | The six Study pages: their text, where to report in Pakistan, and drawing a page from its address |
+| `frontend/js/reader.js` | The quick-read panel |
+| `frontend/js/community.js` | Community tab: login/sign-up forms, post list, new/edit post form, delete |
 
 ## API
 

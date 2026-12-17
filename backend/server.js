@@ -4,6 +4,7 @@
 // The Community tab (accounts + posts) is stored in MongoDB: see routes/.
 
 require("./env"); // loads the settings in .env into process.env
+const path = require("path");
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const { connectDB } = require("./db");
@@ -76,7 +77,8 @@ async function refreshAll() {
 
 // ---- API ------------------------------------------------------------------------------
 const app = express();
-app.use(express.static("public"));
+// The website's files (HTML, CSS, JavaScript) are in the frontend folder next to backend/.
+app.use(express.static(path.join(__dirname, "..", "frontend")));
 app.use(express.json({ limit: "20kb" })); // reads JSON request bodies (sign up, posts)
 app.use(cookieParser());                  // reads the login cookie
 

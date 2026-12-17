@@ -8,7 +8,10 @@ The **Community** tab lets readers sign up and publish their own posts. Accounts
 
 You need Node.js 18 or newer (`node -v`).
 
+The project has two folders: `backend/` (the Node.js server) and `frontend/` (the web page: HTML, CSS, JavaScript). The server also sends the frontend files to the browser, so there is only one command to run, inside `backend/`:
+
 ```bash
+cd backend
 npm install
 npm start
 ```
@@ -21,38 +24,38 @@ The news works without a database. The Community tab needs MongoDB:
 
 1. Install **MongoDB Community Server** (on Windows, keep "Install MongoDB as a Service" ticked so it runs in the background). MongoDB Compass is only the viewer.
 2. Check it's running: open Compass and connect to `mongodb://localhost:27017`.
-3. Copy `.env.example` to `.env` and set `JWT_SECRET=` to any long random text.
-4. `npm install` (once, for the new packages), then `npm start`. The terminal should say `[db] connected to MongoDB`.
+3. In `backend/`, copy `.env.example` to `.env` and set `JWT_SECRET=` to any long random text.
+4. In `backend/`, run `npm install` (once), then `npm start`. The terminal should say `[db] connected to MongoDB`.
 
 Akhbaar creates its own database called `akhbaar`, with two collections: `users` and `posts`. You can watch them fill up in Compass.
 
-To use MongoDB Atlas (free cloud database) instead, put its connection string in `.env` as `MONGO_URI=...`.
+To use MongoDB Atlas (free cloud database) instead, put its connection string in `backend/.env` as `MONGO_URI=...`.
 
-Never commit `.env` to GitHub: it holds `JWT_SECRET`.
+Never commit `backend/.env` to GitHub: it holds `JWT_SECRET`. (`.gitignore` already keeps it out.)
 
 ## Files
 
 | File | Job |
 |---|---|
-| `server.js` | Schedules refreshes (every 25 min), stores items in memory, serves the API and the image proxy, mounts the Community routes |
-| `db.js` | Connects to MongoDB (`MONGO_URI`, default `mongodb://127.0.0.1:27017/akhbaar`) |
-| `models/User.js` | User schema: name, email (unique), password hash |
-| `models/Post.js` | Post schema: title, text, image link, source link, author (links to a User), editedAt |
-| `routes/auth.js` | Sign up, log in, log out, "who am I"; bcrypt hashing, rate limit on login |
-| `routes/posts.js` | Posts CRUD; input checks; only the author can edit or delete |
-| `middleware/auth.js` | Login tokens (JWT in an httpOnly cookie) and the `requireLogin` check |
-| `middleware/errors.js` | `httpError`, database-offline check, and the error handler that turns every error into `{ error }` JSON |
-| `sources.js` | Every source: outlet name, colour, region (Pakistan/World), section (news/cyber), URL |
-| `feeds.js` | Reads any RSS feed: retries, fallback URL, images, summaries, article-page meta tags |
-| `cyber.js` | Reads a cyber RSS feed with the same code as the news, removes adverts, adds threat tags |
-| `tags.js` | Keyword rules that tag cyber items: Ransomware, Phishing, Data breach, Vulnerability, Malware, Scam/Fraud |
-| `clean.js` | Turns the HTML in feed descriptions into a clean two-sentence summary |
-| `env.js` | Loads the settings in `.env` without an extra package |
-| `public/index.html` | Page structure |
-| `public/style.css` | Design system, layout for phones, Cyber and Study styles |
-| `public/app.js` | Draws the page: tabs, bento grid, Cyber section, quick-read panel, Study pages, polling |
-| `public/study.js` | The text of the six Study pages and where to report in Pakistan |
-| `public/community.js` | Community tab: login/sign-up forms, post list, new/edit post form, delete |
+| `backend/server.js` | Schedules refreshes (every 25 min), stores items in memory, serves the API and the image proxy, mounts the Community routes |
+| `backend/db.js` | Connects to MongoDB (`MONGO_URI`, default `mongodb://127.0.0.1:27017/akhbaar`) |
+| `backend/models/User.js` | User schema: name, email (unique), password hash |
+| `backend/models/Post.js` | Post schema: title, text, image link, source link, author (links to a User), editedAt |
+| `backend/routes/auth.js` | Sign up, log in, log out, "who am I"; bcrypt hashing, rate limit on login |
+| `backend/routes/posts.js` | Posts CRUD; input checks; only the author can edit or delete |
+| `backend/middleware/auth.js` | Login tokens (JWT in an httpOnly cookie) and the `requireLogin` check |
+| `backend/middleware/errors.js` | `httpError`, database-offline check, and the error handler that turns every error into `{ error }` JSON |
+| `backend/sources.js` | Every source: outlet name, colour, region (Pakistan/World), section (news/cyber), URL |
+| `backend/feeds.js` | Reads any RSS feed: retries, fallback URL, images, summaries, article-page meta tags |
+| `backend/cyber.js` | Reads a cyber RSS feed with the same code as the news, removes adverts, adds threat tags |
+| `backend/tags.js` | Keyword rules that tag cyber items: Ransomware, Phishing, Data breach, Vulnerability, Malware, Scam/Fraud |
+| `backend/clean.js` | Turns the HTML in feed descriptions into a clean two-sentence summary |
+| `backend/env.js` | Loads the settings in `.env` without an extra package |
+| `frontend/index.html` | Page structure |
+| `frontend/style.css` | Design system, layout for phones, Cyber and Study styles |
+| `frontend/app.js` | Draws the page: tabs, bento grid, Cyber section, quick-read panel, Study pages, polling |
+| `frontend/study.js` | The text of the six Study pages and where to report in Pakistan |
+| `frontend/community.js` | Community tab: login/sign-up forms, post list, new/edit post form, delete |
 
 ## API
 

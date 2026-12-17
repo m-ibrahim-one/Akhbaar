@@ -308,13 +308,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 /* =====================================================================
    Cyber section
    ===================================================================== */
-/* card labels: News / Advisory / Ransomware claim / Exploited bug */
-.lbl{display:inline-flex;align-items:center;flex:none;font:700 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:4px;border:1px solid transparent}
-.lbl-news{border-color:rgba(23,30,25,.2);color:var(--ch)}
-.lbl-advisory{background:var(--y);color:var(--ch)}
-.lbl-ransom{background:rgba(239,68,68,.14);color:#b91c1c}
-.lbl-kev{background:var(--ch);color:var(--y)}
-
 /* threat tags: tap to open the Study page */
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px}
 .tag{display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;background:rgba(183,198,194,.35);color:var(--ch);font-size:12.5px;font-weight:700;transition:background .3s var(--ease)}
@@ -330,7 +323,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cy-tags button[aria-pressed=true]{border-color:var(--ch);background:var(--ch);color:var(--w)}
 .cy-tags small{font-size:11.5px;font-weight:700;opacity:.55}
 
-/* stories grid (news + advisories): equal columns, equal card shape */
+/* stories grid: equal columns, equal card shape */
 .cy-grid{display:grid;gap:40px}
 .cy-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .card.cy .body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
@@ -339,27 +332,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .card.cy h3{font-size:22px}
 .card.cy .sum{-webkit-line-clamp:2}
 .card.cy.std .media{aspect-ratio:16/9;flex:none}
-.adv-media{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:18px 20px;background-color:var(--y);background-image:linear-gradient(to right,#171e1914 1px,transparent 1px),linear-gradient(to bottom,#171e1914 1px,transparent 1px);background-size:40px 40px}
-.adv-media span{font-size:12px;font-weight:700;letter-spacing:.14em}
-.adv-media b{font:400 clamp(34px,3.4vw,44px)/.95 var(--display);text-transform:uppercase;font-weight:400}
 
-/* data lists: ransomware claims + exploited bugs, side by side on desktop */
-.cy-data{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px 40px}
-.cy-bh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid var(--ch)}
-.cy-bh h3{font-size:32px}
-.cy-bh span{font-size:12.5px;color:rgba(23,30,25,.55)}
-.card.dr{flex-direction:row;align-items:center;gap:14px;padding:14px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
-.card.dr:hover{transform:none;box-shadow:none;background:var(--soft)}
-.card.dr .lbl{width:150px;justify-content:center;white-space:nowrap}
-.dr-main{display:grid;gap:3px;flex:1;min-width:0}
-.dr-main b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dr-main span{font-size:13.5px;color:rgba(23,30,25,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dr-main code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--ch)}
-.dr-when{flex:none;font-size:13px;color:rgba(23,30,25,.55)}
-@media(max-width:600px){.card.dr{flex-wrap:wrap;gap:8px 12px;padding:14px 0}.card.dr .lbl{width:auto}.card.dr .dr-when{margin-left:auto}.dr-main{order:3;flex-basis:100%}}
-
-.cy-note{grid-column:1/-1;padding:14px 16px;border:1px dashed rgba(23,30,25,.25);border-radius:12px;font-size:14px;color:rgba(23,30,25,.7)}
-.cy-note code{font-family:ui-monospace,Menlo,monospace}
 
 /* "Learn the threats" tiles */
 .learn{margin-top:72px}
@@ -370,8 +343,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .lt-name{font:400 28px/1 var(--display);text-transform:uppercase}
 .lt-line{font-size:14.5px;color:rgba(23,30,25,.65)}
 .lt-go{margin-top:auto;padding-top:8px;font-size:14px;font-weight:700}
-.cy-credit{margin:36px 0 0;font-size:13px;color:rgba(23,30,25,.55)}
-.cy-credit a{text-decoration:underline;text-underline-offset:2px}
 
 /* =====================================================================
    Study pages
@@ -417,13 +388,8 @@ body.studying main > section:not(#study){display:none}
 
 /* quick-read panel: cyber extras */
 .r-band{height:10px}
-.r-band.lbl-advisory{background:var(--y)}.r-band.lbl-ransom{background:#7f1d1d}.r-band.lbl-kev{background:var(--ch)}
 .r-in .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .r-in .top .meta{margin:0}
-.r-facts{margin:0 0 24px;border-top:1px solid var(--line)}
-.r-facts div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
-.r-facts dt{font-size:13px;font-weight:600;color:rgba(23,30,25,.55)}
-.r-facts dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .r-h.sm{font-size:18px;margin:4px 0 10px}
 .r-in .tags{padding-top:0;margin:0 0 24px}
 
@@ -441,7 +407,6 @@ body.studying main > section:not(#study){display:none}
   .st-steps .n{font-size:38px}
   .st-steps h3{font-size:22px}
   .st-cols{grid-template-columns:1fr;gap:24px}
-  .r-facts div{grid-template-columns:110px minmax(0,1fr)}
 }
 
 /* ============ COMMUNITY ============ */

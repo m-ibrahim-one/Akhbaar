@@ -3,7 +3,7 @@
 // serves them to the frontend as JSON. Also proxies thumbnails.
 // The Community tab (accounts + posts) is stored in MongoDB: see routes/.
 
-require("./env"); // loads .env (API keys) into process.env
+require("./env"); // loads the settings in .env into process.env
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const { connectDB } = require("./db");
@@ -12,18 +12,17 @@ const postRoutes = require("./routes/posts");
 const { notFound, errorHandler } = require("./middleware/errors");
 const { NEWS, CYBER } = require(process.env.SOURCES_FILE || "./sources");
 const { readFeed, UA } = require("./feeds");
-const { collect, EVERY } = require("./cyber");
+const { readCyberFeed } = require("./cyber");
 
 const PORT = process.env.PORT || 3000;
 const REFRESH_MS = 25 * 60 * 1000;          // the main cycle: every 25 minutes
 const MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000; // news older than 3 days is dropped
-const CYBER_MAX_AGE_MS = 45 * 24 * 60 * 60 * 1000; // cyber items are kept longer (advisories, KEV)
+const CYBER_MAX_AGE_MS = 45 * 24 * 60 * 60 * 1000; // cyber sites post less often, so their stories are kept longer
 
 // ---- in-memory stores ---------------------------------------------------------
 const news = new Map();    // story id -> story
 const cyber = new Map();   // item id -> cyber item
 const status = {};         // source id -> { ok, count, error, via, fetchedAt }
-const lastRun = {};        // source id -> time it was last fetched (for slower sources)
 let lastRefresh = null, nextRefresh = null;
 
 // Which tab a news story belongs to. Pakistan / World come from the OUTLET
@@ -54,12 +53,9 @@ async function refreshNews(src) {
 }
 
 // ---- cyber section ----------------------------------------------------------------
-async function refreshCyber(src, force) {
-  const due = (Date.now() - (lastRun[src.id] || 0)) >= EVERY[src.type] * 60 * 1000 - 5000;
-  if (!force && !due) return; // slower sources (ransomware.live, KEV) skip some cycles
-  lastRun[src.id] = Date.now();
+async function refreshCyber(src) {
   try {
-    const { items, total } = await collect(src, cyber);
+    const { items, total } = await readCyberFeed(src, cyber);
     // replace this source's old items with the fresh list
     for (const [k, v] of cyber) if (v.source === src.id) cyber.delete(k);
     for (const it of items) cyber.set(it.id, it);
@@ -68,9 +64,9 @@ async function refreshCyber(src, force) {
 }
 
 // ---- one refresh cycle -------------------------------------------------------------
-async function refreshAll(force = false) {
+async function refreshAll() {
   const t = Date.now();
-  await Promise.all([...NEWS.map(refreshNews), ...CYBER.map((s) => refreshCyber(s, force))]);
+  await Promise.all([...NEWS.map(refreshNews), ...CYBER.map(refreshCyber)]);
   for (const [k, s] of news) if (t - new Date(s.publishedAt) > MAX_AGE_MS) news.delete(k);
   for (const [k, s] of cyber) if (t - new Date(s.publishedAt) > CYBER_MAX_AGE_MS) cyber.delete(k);
   lastRefresh = new Date().toISOString();
@@ -110,10 +106,7 @@ app.get("/api/cyber", (req, res) => {
   if (region) list = list.filter((s) => s.region === region);
   if (tag) list = list.filter((s) => s.tags.includes(String(tag)));
   list.sort(newest);
-  res.json({
-    lastRefresh, total: list.length, items: list.slice(0, 200),
-    ransomwareConfigured: Boolean(process.env.RANSOMWARE_LIVE_KEY),
-  });
+  res.json({ lastRefresh, total: list.length, items: list.slice(0, 200) });
 });
 
 app.get("/api/sources", (req, res) => {
@@ -162,6 +155,6 @@ app.use(errorHandler);      // any error -> { error: "..." } with the right stat
 app.listen(PORT, async () => {
   console.log(`Akhbaar running on http://localhost:${PORT}`);
   connectDB(); // the news doesn't wait for the database
-  await refreshAll(true);
+  await refreshAll();
   setInterval(refreshAll, REFRESH_MS);
 });

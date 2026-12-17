@@ -7,8 +7,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
-  // Cyber card labels and tag names (tag ids come from the server, see tags.js)
-  const LABEL = { news: "News", advisory: "Advisory", ransom: "Ransomware claim", kev: "Exploited bug" };
+  // Threat tag names (tag ids come from the server, see tags.js)
   const TAGS = ["ransomware", "phishing", "data-breach", "vulnerability", "malware", "scam"];
   const TAG_NAME = Object.fromEntries(TAGS.map((t) => [t, window.STUDY[t].name]));
 
@@ -20,7 +19,6 @@
   let related = new Map();         // story id -> stories from OTHER outlets on the same topic
   let tab = "All", q = "", shownTab = "";
   let cyRegion = "Pakistan", cyTag = "";
-  let rlConfigured = true;
   const off = new Set();           // news sources the reader has switched off
   let nextRefresh = null, lastSeen = null, pending = null, waiting = false;
 
@@ -35,7 +33,6 @@
     return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   }
   const hhmm = (iso) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const day = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const src = (s) => SRC[s.source] || { name: s.source, color: "#272727", region: "" };
   // Thumbnails go through our server's /img proxy (see server.js).
   const imgUrl = (u) => (window.AKHBAAR_DIRECT_IMG ? u : "/img?u=" + encodeURIComponent(u));
@@ -86,22 +83,9 @@
   const stdCard = (s) => shell(s, "std", `${media(s)}<div class="body">${meta(s)}<h3>${esc(s.title)}</h3>${sum(s)}${foot(s)}</div>`);
   const listRow = (s) => shell(s, "row", `${media(s)}<div class="body">${meta(s)}<h3>${esc(s.title)}</h3>${sum(s)}</div>`);
 
-  // ---- cyber cards: one shape per type ----
-  const label = (s) => `<span class="lbl lbl-${s.type}">${LABEL[s.type]}</span>`;
+  // ---- cyber cards ----
   const tagLinks = (s) => (s.tags.length ? `<div class="tags">${s.tags.map((t) => `<a class="tag" href="#study-${t}" data-study="${t}">${esc(TAG_NAME[t])}</a>`).join("")}</div>` : "");
-  // News and advisories share one card shape, so the grid stays even.
-  // Advisories have no photo, so they get a yellow "Advisory No 29" panel in its place.
-  function cyCard(s) {
-    const pic = s.type === "advisory"
-      ? `<div class="media adv-media"><span>PKCERT</span><b>Advisory No ${s.extra.number}</b></div>`
-      : media(s);
-    return shell(s, "cy std", `${pic}<div class="body"><div class="top">${label(s)}${meta(s)}</div><h3>${esc(s.title)}</h3>${sum(s)}${tagLinks(s)}</div>`);
-  }
-  // Ransomware claims and exploited bugs are data, not articles: compact rows.
-  const claimRow = (s) => shell(s, "dr", `<span class="lbl lbl-ransom">Ransomware claim</span><span class="dr-main"><b>${esc(s.extra.group)}</b><span>${esc(s.extra.sector)} · ${esc(s.extra.country)}</span></span><span class="dr-when">${ago(s.publishedAt)}</span>`);
-  const bugRow = (s) => shell(s, "dr", `<span class="lbl lbl-kev">Exploited bug</span><span class="dr-main"><b>${esc(s.title)}</b><span><code>${esc(s.extra.cve)}</code> · ${esc(s.extra.vendor)}</span></span><span class="dr-when">${ago(s.publishedAt)}</span>`);
-  const block = (title, note, list, rowFn) => (list.length
-    ? `<section class="cy-block"><div class="cy-bh"><h3 class="display">${title}</h3><span>${note}</span></div><div class="cy-rows">${list.slice(0, 12).map(rowFn).join("")}</div></section>` : "");
+  const cyCard = (s) => shell(s, "cy std", `${media(s)}<div class="body"><div class="top">${meta(s)}</div><h3>${esc(s.title)}</h3>${sum(s)}${tagLinks(s)}</div>`);
 
   // ---- what the reader currently wants to see ----
   // Pakistan / World follow the OUTLET's region (so World = BBC + Al Jazeera only);
@@ -160,19 +144,11 @@
     $("cyTags").innerHTML = [["", "All threats"], ...TAGS.map((t) => [t, TAG_NAME[t]])]
       .map(([t, n]) => `<button data-ct="${t}" aria-pressed="${cyTag === t}">${esc(n)}${t ? `<small>${inRegion.filter((s) => s.tags.includes(t)).length}</small>` : ""}</button>`).join("");
     const L = cyVisible();
-    const note = !rlConfigured ? `<div class="cy-note">Ransomware claims are off: add a free ransomware.live key to <code>.env</code> (see README).</div>` : "";
-    const stories = L.filter((s) => s.type === "news" || s.type === "advisory");
-    const claims = L.filter((s) => s.type === "ransom");
-    const bugs = L.filter((s) => s.type === "kev");
-    const blocks = block("Ransomware claims", "Source: Ransomware.live · unverified claims, no victim names", claims, claimRow)
-                 + block("Exploited bugs", "From CISA's Known Exploited Vulnerabilities catalog", bugs, bugRow);
-    $("cyGrid").innerHTML = note
-      + (stories.length ? `<div class="cy-cards">${stories.map(cyCard).join("")}</div>` : "")
-      + (blocks ? `<div class="cy-data">${blocks}</div>` : "")
-      + (L.length ? "" : `<div class="empty">${cyAll.length ? "Nothing matches this filter yet." : "Fetching the cyber desk…"}</div>`);
+    $("cyGrid").innerHTML = L.length
+      ? `<div class="cy-cards">${L.map(cyCard).join("")}</div>`
+      : `<div class="empty">${cyAll.length ? "Nothing matches this filter yet." : "Fetching the cyber desk…"}</div>`;
     $("count").textContent = `${L.length} ${L.length === 1 ? "item" : "items"} · ${cyRegion}${cyTag ? " · " + TAG_NAME[cyTag] : ""}`;
     $("learn").innerHTML = TAGS.map((t) => `<a class="learn-tile" href="#study-${t}" data-study="${t}"><span class="lt-name">${esc(TAG_NAME[t])}</span><span class="lt-line">${esc(window.STUDY[t].line)}</span><span class="lt-go">Study →</span></a>`).join("");
-    $("cyCredit").innerHTML = `Ransomware claims: Source: <a href="https://www.ransomware.live" target="_blank" rel="noopener">Ransomware.live</a>. Exploited bugs: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV catalog</a>. Advisories: <a href="https://pkcert.gov.pk/advisories" target="_blank" rel="noopener">PKCERT</a>.`;
   }
 
   function renderStatus() {
@@ -181,7 +157,7 @@
       <td data-l="Section">${o.kind === "cyber" ? "Cyber · " + esc(o.region) : "News"}</td>
       <td data-l="Feed"><code>${esc(o.url.replace(/^https?:\/\//, ""))}</code></td>
       <td data-l="Items" class="n">${o.count ?? "–"}</td>
-      <td data-l="Status">${o.ok === true ? `<span class="ok">● Live${o.via === "fallback" ? " (via Google News)" : ""}</span>` : o.ok === false ? `<span class="bad" title="${esc(o.error)}">● ${/API key/i.test(o.error || "") ? "Needs key" : "Failed"}</span>` : "Waiting"}</td></tr>`).join("");
+      <td data-l="Status">${o.ok === true ? `<span class="ok">● Live${o.via === "fallback" ? " (via Google News)" : ""}</span>` : o.ok === false ? `<span class="bad" title="${esc(o.error)}">● Failed</span>` : "Waiting"}</td></tr>`).join("");
     const live = srcList.filter((o) => o.ok).length;
     if (srcList.length) $("badge").textContent = `Live · ${live} of ${srcList.length} sources online${lastSeen ? " · updated " + hhmm(lastSeen) : ""}`;
   }
@@ -192,7 +168,7 @@
     const latest = (region) => {
       const L = cyAll.filter((s) => s.region === region && s.tags.includes(t)).slice(0, 6);
       return L.length
-        ? `<ul class="st-list">${L.map((s) => `<li><button data-open="${esc(s.id)}"><span class="lbl lbl-${s.type}">${LABEL[s.type]}</span><span class="t">${esc(s.title)}</span><span class="m">${esc(src(s).name)} · ${ago(s.publishedAt)}</span></button></li>`).join("")}</ul>`
+        ? `<ul class="st-list">${L.map((s) => `<li><button data-open="${esc(s.id)}"><span class="t">${esc(s.title)}</span><span class="m">${esc(src(s).name)} · ${ago(s.publishedAt)}</span></button></li>`).join("")}</ul>`
         : `<p class="st-empty">No ${region === "Pakistan" ? "Pakistani" : "world"} stories tagged ${esc(d.name)} right now.</p>`;
     };
     $("study").innerHTML = `
@@ -231,10 +207,9 @@
 
   // ---- quick-read panel -------------------------------------------------------
   let lastFocus = null;
-  const row = (k, v) => (v ? `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>` : "");
   function readerBody(s) {
     const o = src(s);
-    if (!s.type) { // main news
+    if (!s.tags) { // main news (only cyber items have threat tags)
       const rel = related.get(s.id) || [];
       return `${media(s)}<div class="r-in">${meta(s)}
         <p class="r-cat">${esc(o.region || s.region)}${s.category && s.category !== (o.region || s.region) ? " · " + esc(s.category) : ""}</p>
@@ -246,19 +221,13 @@
     }
     // cyber items
     const tags = tagLinks(s);
-    let details = "", go = "", note = "";
-    if (s.type === "news") { go = `Read full story on ${o.name}`; note = `Summary from ${o.name}'s feed. The full article belongs to ${o.name}.`; }
-    if (s.type === "advisory") { details = row("Advisory", `No ${s.extra.number} · ${s.extra.year}`) + row("Published", day(s.publishedAt)); go = "Open the advisory (PDF)"; note = "Official advisory from PKCERT, Pakistan's National CERT."; }
-    if (s.type === "ransom") { details = row("Group", s.extra.group) + row("Sector", s.extra.sector) + row("Country", s.extra.country) + row("Listed", day(s.publishedAt)); go = `About the ${s.extra.group} group`; note = "Source: Ransomware.live. This is what the attackers posted on their leak site; it may not be confirmed, and Akhbaar doesn't show victims' names."; }
-    if (s.type === "kev") { details = row("CVE", s.extra.cve) + row("Vendor", s.extra.vendor) + row("Product", s.extra.product) + row("Added to KEV", day(s.publishedAt)) + row("Used in ransomware", s.extra.ransomware ? "Yes, known" : "Not known") + row("What to do", s.extra.action); go = "View this CVE on NVD"; note = "From CISA's Known Exploited Vulnerabilities catalog: bugs confirmed to be used in real attacks."; }
-    return `${s.image ? media(s) : `<div class="r-band lbl-${s.type}"></div>`}<div class="r-in">
-      <div class="top">${label(s)}${meta(s)}</div>
+    return `${s.image ? media(s) : `<div class="r-band"></div>`}<div class="r-in">
+      <div class="top">${meta(s)}</div>
       <h2 id="rTitle">${esc(s.title)}</h2>
       ${s.summary ? `<p class="r-sum">${esc(s.summary)}</p>` : ""}
-      ${details ? `<dl class="r-facts">${details}</dl>` : ""}
       ${tags ? `<h3 class="r-h sm">Learn about it</h3>${tags}` : ""}
-      <div class="r-actions"><a class="r-go" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(go)} ↗</a><button class="r-copy" data-link="${esc(s.link)}">Copy link</button></div>
-      <p class="r-note">${esc(note)}</p></div>`;
+      <div class="r-actions"><a class="r-go" href="${esc(s.link)}" target="_blank" rel="noopener">Read full story on ${esc(o.name)} ↗</a><button class="r-copy" data-link="${esc(s.link)}">Copy link</button></div>
+      <p class="r-note">Summary from ${esc(o.name)}'s feed. The full article belongs to ${esc(o.name)}.</p></div>`;
   }
   const openReader = (s) => s && openPanel(readerBody(s));
   // Opens the panel with any HTML (news stories here, Community posts in community.js)
@@ -311,7 +280,7 @@
     try {
       const [data, cy] = await Promise.all([fetch("/api/news").then((r) => r.json()), fetch("/api/cyber").then((r) => r.json())]);
       await loadSources();
-      cyAll = cy.items; rlConfigured = cy.ransomwareConfigured;
+      cyAll = cy.items;
       nextRefresh = data.nextRefresh && new Date(data.nextRefresh);
       const reading = window.scrollY > $("news").offsetTop - 200 || !$("reader").hidden;
       if (force || !all.length || !reading) { setStories(data); pending = null; $("newbar").hidden = true; }

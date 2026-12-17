@@ -5,7 +5,7 @@ window.STUDY = {
   ransomware: {
     name: "Ransomware",
     line: "Criminals lock an organisation's files, steal a copy, and demand money for the key and their silence.",
-    what: "Ransomware is malicious software that scrambles (encrypts) the files on an organisation's computers so nobody can open them, then shows a note demanding payment for the key. Most gangs now also copy the data before locking it and threaten to publish it on their \"leak site\" if the victim doesn't pay. The Ransomware claim cards on Akhbaar come from those leak sites: they are the gang's claim, not a confirmed fact.",
+    what: "Ransomware is malicious software that scrambles (encrypts) the files on an organisation's computers so nobody can open them, then shows a note demanding payment for the key. Most gangs now also copy the data before locking it and threaten to publish it on their \"leak site\" if the victim doesn't pay.",
     how: [
       ["Get in", "Usually through a stolen password, a phishing email, or an unpatched VPN, firewall or email server facing the internet."],
       ["Spread quietly", "They move from computer to computer for days or weeks, take over an administrator account and delete or encrypt the backups."],
@@ -84,7 +84,7 @@ window.STUDY = {
   vulnerability: {
     name: "Vulnerability",
     line: "A weakness in software or hardware that attackers can use to break in.",
-    what: "A vulnerability is a flaw in software or hardware that lets an attacker do something they shouldn't, like run their own code or read private data. Known vulnerabilities get an ID such as CVE-2026-12345. A \"zero-day\" is one attackers use before a fix exists. The Exploited bug cards on Akhbaar come from CISA's Known Exploited Vulnerabilities list: bugs confirmed to be used in real attacks.",
+    what: "A vulnerability is a flaw in software or hardware that lets an attacker do something they shouldn't, like run their own code or read private data. Known vulnerabilities get an ID such as CVE-2026-12345. A \"zero-day\" is one attackers use before a fix exists.",
     how: [
       ["A bug is found", "By a researcher, the vendor, or sometimes by attackers first."],
       ["A fix is released", "The vendor publishes a security update and an advisory."],
@@ -102,7 +102,7 @@ window.STUDY = {
       "Turn on automatic updates for your phone, Windows, browser and apps",
       "Update your Wi-Fi router too, or replace it if it no longer gets updates",
       "Remove apps and software you no longer use",
-      "Organisations: know which systems face the internet and patch anything on the KEV list first",
+      "Organisations: know which systems face the internet and patch bugs that attackers are already using first",
       "Follow PKCERT advisories and act on the ones that match your systems",
     ],
   },

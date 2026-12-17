@@ -58,7 +58,9 @@ export function setupReader() {
   $("scrim").onclick = closePanel;
   $("reader").addEventListener("click", async (e) => {
     if (e.target.closest("[data-study]")) return closePanel(); // tag link: go to its Study page
-    const c = e.target.closest(".r-copy");
+    // Only "Copy link" has data-link. Community's Edit and Delete buttons share the
+    // r-copy look but must not copy anything.
+    const c = e.target.closest(".r-copy[data-link]");
     if (c) {
       try { await navigator.clipboard.writeText(c.dataset.link); c.textContent = "Copied ✓"; }
       catch { c.textContent = "Couldn't copy"; }

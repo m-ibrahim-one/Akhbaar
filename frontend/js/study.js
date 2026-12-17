@@ -3,7 +3,7 @@
 // Plain language on purpose: written for someone who has never studied security.
 // The ids match the tags the server puts on cyber stories (backend/news/tagStory.js).
 
-import { $, esc, ago } from "./helpers.js";
+import { $, esc, timeAgo } from "./helpers.js";
 import { state, getOutlet } from "./state.js";
 
 export const STUDY = {
@@ -174,46 +174,101 @@ const REPORT = [
 
 // Threat tag ids in the order they are shown, and their names.
 export const TAGS = ["ransomware", "phishing", "data-breach", "vulnerability", "malware", "scam"];
-export const TAG_NAME = Object.fromEntries(TAGS.map((t) => [t, STUDY[t].name]));
+export const TAG_NAME = Object.fromEntries(TAGS.map((tag) => [tag, STUDY[tag].name]));
 
-// ---- drawing a Study page ----
-function renderStudy(t) {
-  const d = STUDY[t];
-  const latest = (region) => {
-    const L = state.cyberStories.filter((s) => s.region === region && s.tags.includes(t)).slice(0, 6);
-    return L.length
-      ? `<ul class="st-list">${L.map((s) => `<li><button data-open="${esc(s.id)}"><span class="t">${esc(s.title)}</span><span class="m">${esc(getOutlet(s).name)} · ${ago(s.publishedAt)}</span></button></li>`).join("")}</ul>`
-      : `<p class="st-empty">No ${region === "Pakistan" ? "Pakistani" : "world"} stories tagged ${esc(d.name)} right now.</p>`;
-  };
-  $("study").innerHTML = `
-      <div class="wrap st-wrap">
-        <a class="st-back" href="#news" data-t="Cyber">← Back to Cyber</a>
-        <p class="eyebrow st-eye">Study</p>
-        <h1 class="display st-h">${esc(d.name)}</h1>
-        <p class="st-line">${esc(d.line)}</p>
-        <nav class="st-toc scroll" aria-label="On this page"><a href="#st-what">What it is</a><a href="#st-how">How it works</a><a href="#st-signs">Warning signs</a><a href="#st-protect">Protect yourself</a><a href="#st-latest">Latest stories</a></nav>
+const LATEST_STORIES = 6; // stories per region in "Latest stories"
+const SITE_TITLE = "Akhbaar — Pakistan and world news, one page";
 
-        <section id="st-what" class="st-sec"><h2 class="display">What it is</h2><p class="st-p">${esc(d.what)}</p></section>
-        <section id="st-how" class="st-sec"><h2 class="display">How it works</h2>
-          <ol class="st-steps">${d.how.map(([h, p], i) => `<li><span class="n">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ol></section>
-        <section id="st-signs" class="st-sec"><h2 class="display">Warning signs</h2>
-          <ul class="st-bul is-warn">${d.signs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
-        <section id="st-protect" class="st-sec"><h2 class="display">Protect yourself</h2>
-          <ul class="st-bul is-ok">${d.protect.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-          <div class="st-report"><h3 class="display">Report it in Pakistan</h3>${REPORT.map(([k, v]) => `<p><b>${esc(k)}:</b> ${esc(v)}</p>`).join("")}</div></section>
-        <section id="st-latest" class="st-sec"><h2 class="display">Latest ${esc(d.name.toLowerCase())} stories</h2>
-          <div class="st-cols"><div><h3 class="st-col-h">Pakistan</h3>${latest("Pakistan")}</div><div><h3 class="st-col-h">World</h3>${latest("World")}</div></div></section>
+// ---- the parts of a Study page ----
 
-        <div class="st-more"><span>Other threats</span>${TAGS.filter((x) => x !== t).map((x) => `<a class="tag" href="#study-${x}">${esc(TAG_NAME[x])}</a>`).join("")}</div>
-      </div>`;
+// Links to the sections further down the page.
+function tableOfContents() {
+  return `<nav class="st-toc scroll" aria-label="On this page">`
+    + `<a href="#st-what">What it is</a><a href="#st-how">How it works</a><a href="#st-signs">Warning signs</a>`
+    + `<a href="#st-protect">Protect yourself</a><a href="#st-latest">Latest stories</a></nav>`;
 }
 
-// Hash routing: #study-<tag> shows a Study page, anything else shows the site.
-export function route() {
-  const m = location.hash.match(/^#study-([a-z-]+)$/);
-  const t = m && STUDY[m[1]] ? m[1] : null;
-  document.body.classList.toggle("studying", Boolean(t));
-  $("study").hidden = !t;
-  if (t) { renderStudy(t); scrollTo({ top: 0 }); document.title = `${TAG_NAME[t]} · Study · Akhbaar`; }
-  else document.title = "Akhbaar — Pakistan and world news, one page";
+// The numbered steps: 01, 02, 03, ...
+function howItWorksSteps(steps) {
+  const items = steps.map(([heading, text], index) => {
+    const number = String(index + 1).padStart(2, "0");
+    return `<li><span class="n">${number}</span><div><h3>${esc(heading)}</h3><p>${esc(text)}</p></div></li>`;
+  });
+  return `<ol class="st-steps">${items.join("")}</ol>`;
+}
+
+// A list with "!" (warning signs) or "✓" (protect yourself) bullets; kind is "warn" or "ok".
+function bulletList(items, kind) {
+  const listItems = items.map((item) => `<li>${esc(item)}</li>`).join("");
+  return `<ul class="st-bul is-${kind}">${listItems}</ul>`;
+}
+
+function reportBox() {
+  const lines = REPORT.map(([who, what]) => `<p><b>${esc(who)}:</b> ${esc(what)}</p>`).join("");
+  return `<div class="st-report"><h3 class="display">Report it in Pakistan</h3>${lines}</div>`;
+}
+
+// The newest cyber stories with this tag from one region; clicking one opens it in the quick-read panel.
+function latestStories(tag, region) {
+  const stories = state.cyberStories
+    .filter((story) => story.region === region && story.tags.includes(tag))
+    .slice(0, LATEST_STORIES);
+  if (stories.length === 0) {
+    const regionWord = region === "Pakistan" ? "Pakistani" : "world";
+    return `<p class="st-empty">No ${regionWord} stories tagged ${esc(STUDY[tag].name)} right now.</p>`;
+  }
+  const items = stories.map((story) => `<li><button data-open="${esc(story.id)}">`
+    + `<span class="t">${esc(story.title)}</span>`
+    + `<span class="m">${esc(getOutlet(story).name)} · ${timeAgo(story.publishedAt)}</span>`
+    + `</button></li>`);
+  return `<ul class="st-list">${items.join("")}</ul>`;
+}
+
+function otherThreats(tag) {
+  const links = TAGS.filter((other) => other !== tag)
+    .map((other) => `<a class="tag" href="#study-${other}">${esc(TAG_NAME[other])}</a>`);
+  return `<div class="st-more"><span>Other threats</span>${links.join("")}</div>`;
+}
+
+function section(id, title, content) {
+  return `<section id="${id}" class="st-sec"><h2 class="display">${title}</h2>${content}</section>`;
+}
+
+// ---- drawing a Study page ----
+
+function renderStudy(tag) {
+  const info = STUDY[tag];
+  const latestColumns = `<div class="st-cols">`
+    + `<div><h3 class="st-col-h">Pakistan</h3>${latestStories(tag, "Pakistan")}</div>`
+    + `<div><h3 class="st-col-h">World</h3>${latestStories(tag, "World")}</div></div>`;
+  const parts = [
+    `<a class="st-back" href="#news" data-t="Cyber">← Back to Cyber</a>`,
+    `<p class="eyebrow st-eye">Study</p>`,
+    `<h1 class="display st-h">${esc(info.name)}</h1>`,
+    `<p class="st-line">${esc(info.line)}</p>`,
+    tableOfContents(),
+    section("st-what", "What it is", `<p class="st-p">${esc(info.what)}</p>`),
+    section("st-how", "How it works", howItWorksSteps(info.how)),
+    section("st-signs", "Warning signs", bulletList(info.signs, "warn")),
+    section("st-protect", "Protect yourself", bulletList(info.protect, "ok") + reportBox()),
+    section("st-latest", `Latest ${esc(info.name.toLowerCase())} stories`, latestColumns),
+    otherThreats(tag),
+  ];
+  $("study").innerHTML = `<div class="wrap st-wrap">${parts.join("\n")}</div>`;
+}
+
+// Shows a Study page when the address is #study-<tag> (e.g. #study-phishing),
+// and the normal site for any other address. Runs on every address change.
+export function showPageFromAddress() {
+  const match = location.hash.match(/^#study-([a-z-]+)$/);
+  const tag = match && STUDY[match[1]] ? match[1] : null; // null: not a Study page
+  document.body.classList.toggle("studying", Boolean(tag));
+  $("study").hidden = !tag;
+  if (!tag) {
+    document.title = SITE_TITLE;
+    return;
+  }
+  renderStudy(tag);
+  scrollTo({ top: 0 });
+  document.title = `${TAG_NAME[tag]} · Study · Akhbaar`;
 }

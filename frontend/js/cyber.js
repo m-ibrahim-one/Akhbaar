@@ -1,27 +1,88 @@
 // The Cyber section: the Pakistan | World switch, the threat tag filter, the
 // cyber cards, and the "Learn" tiles that link to the Study pages.
 
-import { $, esc } from "./helpers.js";
+import { $, esc, plural } from "./helpers.js";
 import { state, matchesSearch } from "./state.js";
-import { media, meta, sum, shell } from "./cards.js";
+import { pictureHtml, outletLine, summaryHtml, cardHtml } from "./cards.js";
 import { STUDY, TAGS, TAG_NAME } from "./study.js";
 
-// Links to the Study page of each threat tag on a story (also used in the quick-read panel).
-export const tagLinks = (s) => (s.tags.length ? `<div class="tags">${s.tags.map((t) => `<a class="tag" href="#study-${t}" data-study="${t}">${esc(TAG_NAME[t])}</a>`).join("")}</div>` : "");
-const cyCard = (s) => shell(s, "cy std", `${media(s)}<div class="body"><div class="top">${meta(s)}</div><h3>${esc(s.title)}</h3>${sum(s)}${tagLinks(s)}</div>`);
+// ---- cards ----
 
-const cyVisible = () => state.cyberStories.filter((s) => s.region === state.cyberRegion && (!state.cyberTag || s.tags.includes(state.cyberTag)) && matchesSearch(s));
+// Links to the Study page of each threat tag on a story (also used in the quick-read panel).
+export function tagLinks(story) {
+  if (story.tags.length === 0) return "";
+  const links = story.tags.map((tag) => `<a class="tag" href="#study-${tag}" data-study="${tag}">${esc(TAG_NAME[tag])}</a>`);
+  return `<div class="tags">${links.join("")}</div>`;
+}
+
+function cyberCard(story) {
+  const text = `<div class="top">${outletLine(story)}</div><h3>${esc(story.title)}</h3>${summaryHtml(story)}${tagLinks(story)}`;
+  return cardHtml(story, "cy std", `${pictureHtml(story)}<div class="body">${text}</div>`);
+}
+
+// ---- which stories to show ----
+
+function getRegionStories() {
+  return state.cyberStories.filter((story) => story.region === state.cyberRegion);
+}
+
+function getVisibleCyberStories() {
+  return getRegionStories().filter((story) => {
+    // a threat is chosen and this story doesn't have its tag
+    if (state.cyberTag && !story.tags.includes(state.cyberTag)) return false;
+    if (!matchesSearch(story)) return false;
+    return true;
+  });
+}
+
+// ---- drawing ----
+
+function renderRegionSwitch() {
+  for (const button of document.querySelectorAll("#cyRegion button")) {
+    button.setAttribute("aria-pressed", button.dataset.cr === state.cyberRegion);
+  }
+}
+
+// "All threats" plus one button per tag, each with its number of stories in this region.
+function renderTagButtons() {
+  const regionStories = getRegionStories();
+  const allButton = `<button data-ct="" aria-pressed="${state.cyberTag === ""}">All threats</button>`;
+  const tagButtons = TAGS.map((tag) => {
+    const count = regionStories.filter((story) => story.tags.includes(tag)).length;
+    const isChosen = state.cyberTag === tag;
+    return `<button data-ct="${tag}" aria-pressed="${isChosen}">${esc(TAG_NAME[tag])}<small>${count}</small></button>`;
+  });
+  $("cyTags").innerHTML = allButton + tagButtons.join("");
+}
+
+function renderCyberCards(stories) {
+  if (stories.length) {
+    $("cyGrid").innerHTML = `<div class="cy-cards">${stories.map(cyberCard).join("")}</div>`;
+    return;
+  }
+  const text = state.cyberStories.length ? "Nothing matches this filter yet." : "Fetching the cyber desk…";
+  $("cyGrid").innerHTML = `<div class="empty">${text}</div>`;
+}
+
+// "12 items · Pakistan · Phishing"
+function renderCount(stories) {
+  let text = `${plural(stories.length, "item", "items")} · ${state.cyberRegion}`;
+  if (state.cyberTag) text += " · " + TAG_NAME[state.cyberTag];
+  $("count").textContent = text;
+}
+
+function renderLearnTiles() {
+  $("learn").innerHTML = TAGS.map((tag) => `<a class="learn-tile" href="#study-${tag}" data-study="${tag}">`
+    + `<span class="lt-name">${esc(TAG_NAME[tag])}</span>`
+    + `<span class="lt-line">${esc(STUDY[tag].line)}</span>`
+    + `<span class="lt-go">Study →</span></a>`).join("");
+}
 
 export function renderCyber() {
-  const { cyberRegion, cyberTag } = state;
-  document.querySelectorAll("#cyRegion button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cr === cyberRegion));
-  const inRegion = state.cyberStories.filter((s) => s.region === cyberRegion);
-  $("cyTags").innerHTML = [["", "All threats"], ...TAGS.map((t) => [t, TAG_NAME[t]])]
-    .map(([t, n]) => `<button data-ct="${t}" aria-pressed="${cyberTag === t}">${esc(n)}${t ? `<small>${inRegion.filter((s) => s.tags.includes(t)).length}</small>` : ""}</button>`).join("");
-  const L = cyVisible();
-  $("cyGrid").innerHTML = L.length
-    ? `<div class="cy-cards">${L.map(cyCard).join("")}</div>`
-    : `<div class="empty">${state.cyberStories.length ? "Nothing matches this filter yet." : "Fetching the cyber desk…"}</div>`;
-  $("count").textContent = `${L.length} ${L.length === 1 ? "item" : "items"} · ${cyberRegion}${cyberTag ? " · " + TAG_NAME[cyberTag] : ""}`;
-  $("learn").innerHTML = TAGS.map((t) => `<a class="learn-tile" href="#study-${t}" data-study="${t}"><span class="lt-name">${esc(TAG_NAME[t])}</span><span class="lt-line">${esc(STUDY[t].line)}</span><span class="lt-go">Study →</span></a>`).join("");
+  const stories = getVisibleCyberStories();
+  renderRegionSwitch();
+  renderTagButtons();
+  renderCyberCards(stories);
+  renderCount(stories);
+  renderLearnTiles();
 }

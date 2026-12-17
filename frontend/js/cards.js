@@ -1,36 +1,63 @@
 // The pieces every story card is built from (picture, outlet line, summary),
 // shared by the news cards, the cyber cards and the quick-read panel.
 
-import { esc, ago } from "./helpers.js";
+import { esc, timeAgo } from "./helpers.js";
 import { getOutlet } from "./state.js";
 
-// Thumbnails go through our server's /img proxy (see backend/news/imageProxy.js).
-const imgUrl = (u) => "/img?u=" + encodeURIComponent(u);
+// Pictures are loaded through our server's /img route (see backend/news/imageProxy.js).
+function imageUrl(link) {
+  return "/img?u=" + encodeURIComponent(link);
+}
 
-// Photo, or a placeholder in the outlet's colour. If the photo fails to load,
-// handleBrokenPictures swaps it for the same placeholder.
-export function media(s) {
-  const o = getOutlet(s);
-  const inner = s.image
-    ? `<img src="${esc(imgUrl(s.image))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-c="${esc(o.color)}" data-n="${esc(o.name)}">`
-    : `<div class="ph" style="--c:${esc(o.color)}">${esc(o.name)}</div>`;
+// A box in the outlet's colour with its name, used when there is no photo.
+function placeholderHtml(outlet) {
+  return `<div class="ph" style="--c:${esc(outlet.color)}">${esc(outlet.name)}</div>`;
+}
+
+// The story's photo. data-c and data-n keep the outlet's colour and name, so
+// handleBrokenPictures can draw the placeholder if the photo fails to load.
+function photoHtml(story, outlet) {
+  return `<img src="${esc(imageUrl(story.image))}" alt="" loading="lazy" decoding="async"`
+    + ` referrerpolicy="no-referrer" data-c="${esc(outlet.color)}" data-n="${esc(outlet.name)}">`;
+}
+
+export function pictureHtml(story) {
+  const outlet = getOutlet(story);
+  const inner = story.image ? photoHtml(story, outlet) : placeholderHtml(outlet);
   return `<div class="media">${inner}</div>`;
 }
-export const meta = (s) => `<div class="meta"><span class="src"><i class="dot" style="background:${esc(getOutlet(s).color)}"></i>${esc(getOutlet(s).name)}</span><span class="sep">·</span><span>${ago(s.publishedAt)}</span></div>`;
-export const sum = (s) => (s.summary ? `<p class="sum">${esc(s.summary)}</p>` : "");
-// Cards open the quick-read panel; they are buttons, not links out.
-export const shell = (s, cls, inner) => `<article class="card ${cls}" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="Quick read: ${esc(s.title)}">${inner}</article>`;
 
-// Broken thumbnail -> coloured placeholder. Error events don't bubble, so we
-// listen in the capture phase (the "true" at the end).
+// "● Dawn · 5 min ago"
+export function outletLine(story) {
+  const outlet = getOutlet(story);
+  return `<div class="meta">`
+    + `<span class="src"><i class="dot" style="background:${esc(outlet.color)}"></i>${esc(outlet.name)}</span>`
+    + `<span class="sep">·</span><span>${timeAgo(story.publishedAt)}</span>`
+    + `</div>`;
+}
+
+export function summaryHtml(story) {
+  if (!story.summary) return "";
+  return `<p class="sum">${esc(story.summary)}</p>`;
+}
+
+// The outside of every card. Cards open the quick-read panel, so they act as
+// buttons (role, tabindex) instead of links to other sites.
+export function cardHtml(story, kind, inner) {
+  return `<article class="card ${kind}" data-id="${esc(story.id)}" tabindex="0" role="button"`
+    + ` aria-label="Quick read: ${esc(story.title)}">${inner}</article>`;
+}
+
+// If a photo fails to load, swap it for the coloured placeholder.
+// Error events don't bubble up, so we listen in the capture phase (the "true").
 export function handleBrokenPictures() {
-  document.addEventListener("error", (e) => {
-    const img = e.target;
-    if (img.tagName !== "IMG" || !img.dataset.c) return;
-    const ph = document.createElement("div");
-    ph.className = "ph";
-    ph.style.setProperty("--c", img.dataset.c);
-    ph.textContent = img.dataset.n;
-    img.replaceWith(ph);
+  document.addEventListener("error", (event) => {
+    const image = event.target;
+    if (image.tagName !== "IMG" || !image.dataset.c) return; // only story photos
+    const placeholder = document.createElement("div");
+    placeholder.className = "ph";
+    placeholder.style.setProperty("--c", image.dataset.c);
+    placeholder.textContent = image.dataset.n;
+    image.replaceWith(placeholder);
   }, true);
 }

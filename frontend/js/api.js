@@ -1,22 +1,24 @@
 // Every request to our server, in one place. The page never contacts the news
 // sites directly (browsers block that: CORS), only our own /api routes.
 
-// Sends one request. If the server answers with an error status, its
-// { error: "..." } message is thrown so the page can show it.
+// Sends one request and returns the server's JSON answer. If the server
+// answers with an error status, its { error: "..." } message is thrown, so
+// the page can show it to the reader.
 async function request(path, method = "GET", data) {
-  let res;
+  const options = { method };
+  if (data) {
+    options.headers = { "Content-Type": "application/json" };
+    options.body = JSON.stringify(data);
+  }
+  let response;
   try {
-    res = await fetch(path, {
-      method,
-      headers: data ? { "Content-Type": "application/json" } : {},
-      body: data ? JSON.stringify(data) : undefined,
-    });
+    response = await fetch(path, options);
   } catch {
     throw new Error("Couldn't reach the server. Check your connection.");
   }
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || `Request failed (${res.status}).`);
-  return json;
+  const answer = await response.json().catch(() => ({})); // an empty answer is not JSON
+  if (!response.ok) throw new Error(answer.error || `Request failed (${response.status}).`);
+  return answer;
 }
 
 // ---- news ----
@@ -31,7 +33,9 @@ export const signUp = (details) => request("/api/auth/signup", "POST", details);
 export const logOut = () => request("/api/auth/logout", "POST");
 
 // ---- Community posts ----
-export const getPosts = (onlyMine) => request(onlyMine ? "/api/posts/mine" : "/api/posts");
+export function getPosts(onlyMine) {
+  return request(onlyMine ? "/api/posts/mine" : "/api/posts");
+}
 export const createPost = (post) => request("/api/posts", "POST", post);
 export const updatePost = (id, post) => request(`/api/posts/${id}`, "PUT", post);
 export const deletePost = (id) => request(`/api/posts/${id}`, "DELETE");

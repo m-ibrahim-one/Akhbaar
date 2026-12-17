@@ -1,19 +1,25 @@
 // Error handling for the API.
-// Routes "throw" an error with a status code (httpError), and Express sends it
-// here. Express 5 also catches errors from async routes on its own, so the
-// routes don't need try/catch everywhere.
-const { dbReady } = require("./database");
+// Routes "throw" an error with a status code (httpError), and Express passes
+// it to errorHandler, which replies with { error: "..." }. Express 5 catches
+// errors from async routes on its own, so the routes don't need try/catch.
 
-// Make an error that carries an HTTP status code, e.g. httpError(404, "Post not found.")
+const { isDatabaseReady } = require("./database");
+
+const DUPLICATE_KEY = 11000; // MongoDB's code for "this unique value already exists"
+
+// Makes an error that carries an HTTP status code, e.g. httpError(404, "Post not found.")
 function httpError(status, message) {
   const err = new Error(message);
   err.status = status;
   return err;
 }
 
-// Community routes need the database: answer 503 straight away if it's down.
-function needDB(req, res, next) {
-  if (!dbReady()) throw httpError(503, "Community is offline right now (database not connected).");
+// Middleware for the Community routes: they need the database, so answer
+// 503 straight away if it is down.
+function requireDatabase(req, res, next) {
+  if (!isDatabaseReady()) {
+    throw httpError(503, "Community is offline right now (database not connected).");
+  }
   next();
 }
 
@@ -22,18 +28,33 @@ function notFound(req, res) {
   res.status(404).json({ error: "Not found." });
 }
 
-// The last middleware: turns every error into a JSON reply like { error: "..." }
+// Turns errors made by Express and Mongoose into a status code and a message
+// a reader can understand.
+function describeError(err) {
+  if (err.type === "entity.parse.failed") {
+    return { status: 400, message: "The request body isn't valid JSON." };
+  }
+  if (err.name === "ValidationError") {
+    const firstProblem = Object.values(err.errors)[0];
+    return { status: 400, message: firstProblem.message };
+  }
+  if (err.code === DUPLICATE_KEY) {
+    return { status: 409, message: "That email is already registered." };
+  }
+  return { status: err.status || 500, message: err.message };
+}
+
+// The last middleware: every error ends up here.
+// Express knows this is the error handler because it takes 4 arguments, so
+// "next" must stay even though it isn't used.
 function errorHandler(err, req, res, next) {
-  let status = err.status || 500;
-  let message = err.message;
-  if (err.type === "entity.parse.failed") { status = 400; message = "The request body isn't valid JSON."; }
-  if (err.name === "ValidationError") { status = 400; message = Object.values(err.errors)[0].message; }
-  if (err.code === 11000) { status = 409; message = "That email is already registered."; } // duplicate unique field
+  const { status, message } = describeError(err);
   if (status === 500) {
-    console.error("[error]", err);  // the details go to the server log...
-    message = "Something went wrong on the server."; // ...not to the user
+    console.error("[error]", err); // the details go to the server log, not to the user
+    res.status(500).json({ error: "Something went wrong on the server." });
+    return;
   }
   res.status(status).json({ error: message });
 }
 
-module.exports = { httpError, needDB, notFound, errorHandler };
+module.exports = { httpError, requireDatabase, notFound, errorHandler };

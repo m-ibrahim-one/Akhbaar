@@ -5,7 +5,7 @@ require("./loadEnv"); // must come first: puts the settings from .env into proce
 const path = require("path");
 const express = require("express");
 const cookieParser = require("cookie-parser");
-const { connectDB } = require("./database");
+const { connectDatabase } = require("./database");
 const { notFound, errorHandler } = require("./errors");
 const { startRefreshing } = require("./news/newsStore");
 const newsRoutes = require("./news/newsRoutes");
@@ -35,6 +35,6 @@ app.use(errorHandler);     // any error -> { error: "..." } with the right statu
 
 app.listen(PORT, () => {
   console.log(`Akhbaar running on http://localhost:${PORT}`);
-  connectDB();       // the news doesn't wait for the database
+  connectDatabase(); // the news doesn't wait for the database
   startRefreshing(); // reads all feeds now, then every 25 minutes
 });

@@ -1,10 +1,12 @@
 // Every source Akhbaar reads. To add one, add a line here.
-//
-// region  = where the OUTLET is from. The Pakistan / World tabs filter by this,
-//           so World only ever shows world outlets (BBC, Al Jazeera).
-// kind    = "news" (main front page) or "cyber" (the Cyber section)
-// fallback = a second URL to try when the main one can't be reached
 // Every source is an RSS feed, read by the same code (readFeed.js).
+//
+// region       = where the OUTLET is from. The Pakistan and World tabs filter
+//                by this, so World only ever shows world outlets (BBC, Al Jazeera).
+// kind         = "news" (main front page) or "cyber" (the Cyber section)
+// fallback     = a backup address to try when the main one can't be reached
+// stripTitle   = text to remove from the end of every headline
+// securityOnly = keep only security stories (the site also covers general tech)
 
 const NEWS = [
   { id: "dawn", name: "Dawn",            color: "#0a5c36", region: "Pakistan", url: "https://www.dawn.com/feeds/home" },
@@ -19,7 +21,7 @@ const NEWS = [
     fallback: "https://news.google.com/rss/search?q=site:aljazeera.com+when:2d&hl=en-US&gl=US&ceid=US:en",
     stripTitle: / - Al Jazeera$/,
   },
-].map((s) => ({ ...s, kind: "news" }));
+].map((source) => ({ ...source, kind: "news" }));
 
 const CYBER = [
   // Pakistan
@@ -29,6 +31,6 @@ const CYBER = [
   // World
   { id: "bc",   name: "BleepingComputer", color: "#1e3a8a", region: "World", url: "https://www.bleepingcomputer.com/feed/", securityOnly: true },
   { id: "thn",  name: "The Hacker News",  color: "#0369a1", region: "World", url: "https://feeds.feedburner.com/TheHackersNews" },
-].map((s) => ({ ...s, kind: "cyber" }));
+].map((source) => ({ ...source, kind: "cyber" }));
 
 module.exports = { NEWS, CYBER };

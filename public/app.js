@@ -16,7 +16,6 @@
   let all = [];                    // main news stories
   let cyAll = [];                  // cyber items
   let byId = new Map();            // id -> story or cyber item
-  let related = new Map();         // story id -> stories from OTHER outlets on the same topic
   let tab = "All", q = "", shownTab = "";
   let cyRegion = "Pakistan", cyTag = "";
   const off = new Set();           // news sources the reader has switched off
@@ -38,27 +37,6 @@
   const imgUrl = (u) => (window.AKHBAAR_DIRECT_IMG ? u : "/img?u=" + encodeURIComponent(u));
   const matchesQuery = (s) => !q || (s.title + " " + (s.summary || "")).toLowerCase().includes(q.toLowerCase());
 
-  // ---- "same story, other outlets" -------------------------------------------
-  // Two stories from different outlets count as the same story when their
-  // headline + summary share at least 3 RARE words (words that appear in only a
-  // handful of today's stories, like "PTI", "PPP", "Dar"). Common words like
-  // "Pakistan" or "government" appear everywhere, so they don't count.
-  const STOP = new Set("about after again also amid among and are back been before being but can could did does for from had has have her his how into its just more most new not now off one only our out over said says than that the their them then there these they this those through to under until upon very was were what when where which while who why will with would year years your".split(" "));
-  const words = (t) => new Set(t.toLowerCase().replace(/[’']/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)));
-  function buildRelated() {
-    const W = all.map((s) => words(s.title + " " + (s.summary || "")));
-    const df = new Map();
-    for (const set of W) for (const w of set) df.set(w, (df.get(w) || 0) + 1);
-    const rareMax = Math.max(6, Math.round(all.length * 0.05)); // a big story can be on every outlet, so allow a few
-    related = new Map(all.map((s) => [s.id, []]));
-    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
-      if (all[i].source === all[j].source) continue;
-      let shared = 0;
-      for (const w of W[i]) if (W[j].has(w) && df.get(w) <= rareMax) shared++;
-      if (shared >= 3) { related.get(all[i].id).push(all[j]); related.get(all[j].id).push(all[i]); }
-    }
-  }
-
   // ---- shared card pieces ----
   // Photo, or a placeholder in the outlet's colour. If the photo fails to load,
   // the error listener at the bottom swaps it for the same placeholder.
@@ -75,10 +53,7 @@
   const shell = (s, cls, inner) => `<article class="card ${cls}" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="Quick read: ${esc(s.title)}">${inner}</article>`;
 
   // ---- main news cards ----
-  function foot(s) {
-    const n = related.get(s.id)?.length || 0;
-    return `<div class="foot-row"><span class="cat">${esc(s.category)}</span>${n ? `<span class="also">+${n} ${n === 1 ? "outlet" : "outlets"}</span>` : ""}<span class="qr">Quick read</span></div>`;
-  }
+  const foot = (s) => `<div class="foot-row"><span class="cat">${esc(s.category)}</span><span class="qr">Quick read</span></div>`;
   const bigCard = (s) => shell(s, "big span2", `${media(s)}<div class="shade"></div><div class="body">${meta(s)}<h3>${esc(s.title)}</h3>${sum(s)}${foot(s)}</div>`);
   const stdCard = (s) => shell(s, "std", `${media(s)}<div class="body">${meta(s)}<h3>${esc(s.title)}</h3>${sum(s)}${foot(s)}</div>`);
   const listRow = (s) => shell(s, "row", `${media(s)}<div class="body">${meta(s)}<h3>${esc(s.title)}</h3>${sum(s)}</div>`);
@@ -210,13 +185,11 @@
   function readerBody(s) {
     const o = src(s);
     if (!s.tags) { // main news (only cyber items have threat tags)
-      const rel = related.get(s.id) || [];
       return `${media(s)}<div class="r-in">${meta(s)}
         <p class="r-cat">${esc(o.region || s.region)}${s.category && s.category !== (o.region || s.region) ? " · " + esc(s.category) : ""}</p>
         <h2 id="rTitle">${esc(s.title)}</h2>
         <p class="r-sum">${s.summary ? esc(s.summary) : `${esc(o.name)} didn't include a summary for this story.`}</p>
         <div class="r-actions"><a class="r-go" href="${esc(s.link)}" target="_blank" rel="noopener">Read full story on ${esc(o.name)} ↗</a><button class="r-copy" data-link="${esc(s.link)}">Copy link</button></div>
-        ${rel.length ? `<h3 class="r-h">Also covered by</h3><ul class="r-rel">${rel.map((r) => `<li><button data-open="${esc(r.id)}"><span class="src"><i class="dot" style="background:${esc(src(r).color)}"></i>${esc(src(r).name)}</span><span class="t">${esc(r.title)}</span><span class="a">${ago(r.publishedAt)}</span></button></li>`).join("")}</ul>` : ""}
         <p class="r-note">${s.via === "fallback" ? "Headline found through Google News. " : ""}Summary from ${esc(o.name)}'s feed. The full article and all rights belong to ${esc(o.name)}.</p></div>`;
     }
     // cyber items
@@ -268,7 +241,6 @@
   }
   function setStories(data) {
     all = data.items;
-    buildRelated();
     lastSeen = data.lastRefresh;
     indexAll();
   }
